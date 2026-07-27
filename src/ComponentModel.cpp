@@ -1655,6 +1655,42 @@ ComponentPtr xtypes::ComponentModel::change_part(const std::string& with_name, c
         return nullptr;
     }
 
+    // We do NOT call instantiate() here.
+    // Instead we keep old_part and modify it according to the new_part_model
+    old_part->remove_fact("model", old_part_model);
+    old_part->add_fact("model", new_part_model);
+
+    std::map< std::string, InterfacePtr > old_interfaces;
+    for (auto old_if : old_part_model->get_interfaces())
+        old_interfaces.at(old_if->get_name()) = old_if;
+    std::map< std::string, InterfacePtr > new_interfaces;
+    for (auto new_if : new_part_model->get_interfaces())
+        new_interfaces.at(new_if->get_name()) = new_if;
+    
+    for (const auto &[new_if_name, new_if] : new_interfaces)
+    {
+        // existing interface?
+        if (old_interfaces.find(new_if_name) != old_interfaces.end())
+            continue;
+        // no, new interface
+        const xtypes::InterfaceModelPtr model(new_if->get_type());
+        InterfacePtr clone = reg->instantiate<Interface>();
+        clone->set_properties(new_if->get_properties());
+        old_part->has(clone);
+        clone->instance_of(model);
+    }
+    for (const auto &[old_if_name, old_if] : old_interfaces)
+    {
+        // common interface?
+        if (new_interfaces.find(old_if_name) != new_interfaces.end())
+            continue;
+        // no, deprecated interface
+        old_part->remove_fact("interfaces", old_part->get_interface(old_if_name));
+    }
+
+    return old_part;
+
+    /*
     // FIXME: Investigate why we cannot safely change component version here
 
     // NOTE: Renaming the old part does not work. instantiate() will fail below if called with with_name
@@ -1711,4 +1747,5 @@ ComponentPtr xtypes::ComponentModel::change_part(const std::string& with_name, c
     // NOTE: We cannot rename new_part to old_part here. Otherwise both will be deleted somehow.
 
     return new_part;
+    */
 }
