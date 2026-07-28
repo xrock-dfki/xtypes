@@ -1655,12 +1655,12 @@ ComponentPtr xtypes::ComponentModel::change_part(const std::string& with_name, c
         return nullptr;
     }
 
-    // FIXME: Investigate why we cannot safely change component version here
-
     // NOTE: Renaming the old part does not work. instantiate() will fail below if called with with_name
-    // NOTE: Also, just calling instantiate() will not throw but component will not be updated (but deleted somehow)
+    // NOTE: Also, just calling instantiate() will not throw but component will be deleted in database (see next)
+    // NOTE: Keeping the old part, updating its interfaces works BUT changing the model will trigger delete policy in database
 
     // Create new part
+    // NOTE: Has to have a different name to get a different URI
     ComponentPtr new_part = new_part_model->instantiate(std::static_pointer_cast<ComponentModel>(shared_from_this()), with_name + "_NEW");
     // Pass properties to new_part (except name)
     new_part->set_configuration(old_part->get_configuration());
@@ -1708,7 +1708,8 @@ ComponentPtr xtypes::ComponentModel::change_part(const std::string& with_name, c
     // Remove old part
     remove_fact("parts", old_part);
 
-    // NOTE: We cannot rename new_part to old_part here. Otherwise both will be deleted somehow.
+    // NOTE: We cannot rename new_part to old_part here.
+    // This will happen because the delete policy will get triggered on db update (model change)
 
     return new_part;
 }

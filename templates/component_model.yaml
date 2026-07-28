@@ -326,4 +326,4 @@ methods:
         type: STRING
     returns:
       type: XTYPE(ComponentPtr)
-    description: "Changes the version of the part with_name to_version. Returns the new part on success"
+    description: "Changes the version of the part with_name to_version. Returns the new part on success. The new part will have the name of the old part with a _NEW suffix"
