@@ -5,6 +5,7 @@ import json
 import argparse
 import xdbi_py
 import xtypes_py
+import xtypes_generator_py
 
 
 backends = xdbi_py.get_available_backends()
@@ -37,26 +38,25 @@ def main():
     xtype_uuid = os.path.splitext(xtype_uuid)[0]
     print(f"Import path set to {path}")
 
-    def load_by_uri(uri) -> xtypes_py.XType:
-        uuid = xtypes_py.uri_to_uuid(uri)
+    def load_by_uri(uri) -> xtypes_generator_py.XType:
+        uuid = xtypes_generator_py.uri_to_uuid(uri)
         fname = os.path.join(path, f"{str(uuid)}.json")
         with open(fname, 'r') as import_file:
             print(f"Importing {fname}")
             spec = json.loads(import_file.read())
-            xtype = xtypes_py.XType.import_from(spec, registry)
+            xtype = xtypes_generator_py.XType.import_from(spec, registry)
             return xtype
         return None
     registry.set_load_func(load_by_uri)
 
     with open(file_name, 'r') as import_file:
         toplvl_spec = json.loads(import_file.read())
-    xtype_uri = toplvl_spec['uri']
-    xtype = xtypes_py.XType.import_from(xtype_uri, registry)
+    xtype = xtypes_generator_py.XType.import_from(toplvl_spec, registry)
     if not xtype:
-        print(f"Could not import {xtype_uri}")
+        print(f"Could not import {toplvl_spec}")
         sys.exit(2)
 
-    print(f"Adding/updating {xtype_uri} to/in graph database")
+    print(f"Adding/updating {xtype.uri()} to/in graph database")
     dbi.update([xtype])
     
     script_name = sys.argv[0]
