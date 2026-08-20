@@ -11,7 +11,7 @@ of the [University of Bremen](http://www.uni-bremen.de/en.html).
 
 ## Motivation & Understanding the Concept
 To represent any hardware and software component of modular robots we developed X-Types. They provide an easy to use representation, with C++ and python interfaces.
-X-Types can be stored, read and maintained in a database see (the [xdbi](https://github.com/dfki-ric/xdbi) package).
+X-Types can be stored, read and maintained in a database see (the [xdbi](https://github.com/xrock-dfki/xdbi) package).
 
 A *ComponentModel* describes a type of entity like a blueprint, a *Component* is then it's instantiation.
 The same principal applies for *InterfaceModels* and *Interfaces*, they define connections between *Components*.
@@ -37,7 +37,7 @@ The *Module* has the same properties as the *Component* but relates to one singl
 
 If you have two of those arms, both have the same *Components*, but not the same *Modules* as e.g. each motor has it's own controller with it's own MAC-adress.
 
-X-Types make use of the [X-Types-Generator](https://github.com/dfki-ric/xtypes_generator) and are thereby compatible with all other types generated using the xtypes_generator.
+X-Types make use of the [X-Types-Generator](https://github.com/xrock-dfki/xtypes_generator) and are thereby compatible with all other types generated using the xtypes_generator.
 
 ## Getting Started
 
@@ -64,14 +64,14 @@ im.instantiate(cm, "drive_side")
 The usage in C++ works analogous.
 Just use `#include <xtypes/xtypes.hpp>` to have everything available.
 
-For direct usage without implementation consider using the [X-Rock-GUI](https://github.com/dfki-ric/xrock_gui_model).
+For direct usage without implementation consider using the [X-Rock-GUI](https://github.com/xrock-dfki/xrock_gui_model).
 
 ## Requirements
 - CMake >=3.10
-- [X-Types-Generator](https://github.com/dfki-ric/xtypes_generator)
+- [X-Types-Generator](https://github.com/xrock-dfki/xtypes_generator)
 - libgit2
 - python3
-- [XDBI](https://github.com/dfki-ric/xdbi)
+- [XDBI](https://github.com/xrock-dfki/xdbi)
 
 >NOTE: The scripts that are part of XTypes assume a UNIX based system
 
